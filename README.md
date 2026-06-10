@@ -1,109 +1,93 @@
 # Home Credit Risk Model Stability Prediction
 
-A portfolio-ready credit risk modeling project based on the Kaggle **Home Credit - Credit Risk Model Stability** competition.
+## Project Overview
 
-This repository refactors a Kaggle notebook into a cleaner machine learning project: multi-table data processing, customer-level feature aggregation, gradient boosting models, cross-validation, and ensemble inference.
+This project builds a machine learning pipeline for credit default risk prediction using the Kaggle **Home Credit - Credit Risk Model Stability** dataset.
 
-> **Positioning:** This is a financial risk analytics project, not just a Kaggle submission notebook. The focus is on building a reproducible credit default prediction pipeline and explaining the modeling choices.
+The goal is to predict the probability that a loan applicant may default while maintaining stable model performance across different validation folds. The project focuses on large-scale relational data processing, feature engineering, model training, cross-validation, and ensemble-based prediction.
 
----
+This repository does not include the original Kaggle dataset due to file size and competition data usage rules. Users can download the dataset directly from Kaggle and place it under the required local directory.
 
-## 1. Business Problem
+## Business Problem
 
-Credit institutions need to identify applicants with higher default risk while avoiding unnecessary rejection of reliable customers. A stable model can support:
+Credit institutions need to evaluate the default risk of loan applicants accurately and consistently. A stable credit risk model can support loan approval decisions, risk pricing, and customer segmentation.
 
-- loan approval decisions / 贷款审批决策
-- risk pricing / 风险定价
-- customer segmentation / 客户分层
-- portfolio risk monitoring / 组合风险监控
+In this project, the modeling task is treated as a binary classification problem, where the model estimates whether an applicant is likely to default.
 
-The key challenge is not only predictive performance, but also **model stability / 模型稳定性** across different time groups and validation folds.
+## Dataset
 
----
+The dataset comes from the Kaggle competition:
 
-## 2. Dataset
+**Home Credit - Credit Risk Model Stability**
 
-The project uses the Kaggle Home Credit Risk Model Stability dataset. The raw data contains multiple relational tables, including:
+The original data contains multiple relational tables, including application records, credit history, previous loan information, and other customer-related financial features.
 
-- base application records / 基础申请记录
-- static customer features / 静态客户特征
-- previous applications / 历史贷款申请
-- credit bureau records / 征信记录
-- deposit and debit card information / 存款与借记卡信息
-- person-level and tax registry information / 人员与税务登记信息
+Because the dataset is large and subject to Kaggle competition rules, the raw data is not stored in this GitHub repository.
 
-Raw data is **not included** in this repository. See [`data/README.md`](data/README.md) for the expected folder structure.
+## Data Setup
 
----
+To run this project locally, download the data from Kaggle and place it under:
 
-## 3. Methodology
-
-```mermaid
-flowchart LR
-    A[Raw relational parquet tables] --> B[Schema normalization]
-    B --> C[Multi-table aggregation]
-    C --> D[Date and categorical feature processing]
-    D --> E[Feature filtering]
-    E --> F[LightGBM and CatBoost training]
-    F --> G[StratifiedGroupKFold validation]
-    G --> H[Voting ensemble inference]
-    H --> I[Risk score output]
+```text
+data/raw/
 ```
 
-### Core workflow
+Expected structure:
 
-1. **Data loading / 数据读取**  
-   Use Polars lazy scanning to read large parquet files efficiently.
+```text
+data/raw/
+├── train/
+├── test/
+├── sample_submission.csv
+└── feature_definitions.csv
+```
 
-2. **Schema processing / 数据结构处理**  
-   Convert date, numeric, categorical, and group columns into consistent data types.
+You can download the dataset manually from Kaggle, or use the provided script:
 
-3. **Feature aggregation / 特征聚合**  
-   Aggregate historical records into customer-level features using max, min, mean, last, and count operations.
+```bash
+bash scripts/download_kaggle_data.sh
+```
 
-4. **Feature filtering / 特征筛选**  
-   Remove columns with excessive missing values or unstable high-cardinality categorical values.
+Before using the script, make sure the Kaggle API is properly configured on your machine.
 
-5. **Modeling / 建模**  
-   Train LightGBM and CatBoost models, then combine them with a voting ensemble.
+## Methodology
 
-6. **Validation / 验证**  
-   Use StratifiedGroupKFold to reduce leakage across weekly groups and evaluate model stability.
+The project follows a complete credit risk modeling workflow:
 
----
+1. Data loading and path configuration
+2. Memory optimization
+3. Data type conversion
+4. Missing value handling
+5. Multi-table feature aggregation
+6. Numerical, categorical, and date-based feature engineering
+7. Feature filtering and correlation reduction
+8. Model training with LightGBM and CatBoost
+9. Cross-validation using StratifiedGroupKFold
+10. Ensemble prediction and evaluation
 
-## 4. Models
+## Models Used
 
-| Model | Why it is used |
-|---|---|
-| LightGBM / 轻量梯度提升机 | Efficient for large tabular datasets and sparse features |
-| CatBoost / 类别特征梯度提升模型 | Strong handling of categorical variables and non-linear relationships |
-| Voting Ensemble / 投票集成模型 | Reduces single-model variance and improves prediction stability |
+The main models used in this project are:
 
----
+* LightGBM
+* CatBoost
+* Voting ensemble model
 
-## 5. Evaluation
+These models were selected because gradient boosting models are effective for large-scale tabular data and can capture non-linear relationships between financial features and default risk.
 
-Main metrics:
+## Evaluation Metrics
 
-- **AUC / 曲线下面积**: ranking quality for default risk prediction
-- **Gini coefficient / 基尼系数**: common credit risk metric, calculated as `2 × AUC - 1`
-- **Cross-validation stability / 交叉验证稳定性**: fold-to-fold performance consistency
-- **Kaggle score / 比赛得分**: external benchmark from the competition environment
+The project uses AUC-based evaluation and Kaggle competition scores to assess model performance. Cross-validation is used to evaluate model stability across different data splits.
 
-Reference run history from the uploaded Kaggle versions:
+Key evaluation concepts include:
 
-| Version | Validation Score | Kaggle/Public Score | Note |
-|---|---:|---:|---|
-| Credit Risk Prediction with LightGBM and CatBoost 99b359 | 0.51801 | 0.59262 | main project version |
-| This is the way - Version 2 | 0.51658 | 0.63490 | inference-oriented version |
-| Fork of This is the way - Version 1 | 0.51774 | 0.65866 | archived reference only |
+* AUC
+* Cross-validation score
+* Model stability
+* Ensemble performance
+* Feature importance
 
-The GitHub project uses the **99b359** notebook as the main source because it is cleaner for portfolio presentation than the forked inference notebooks.
-
----
-
-## 6. Repository Structure
+## Project Structure
 
 ```text
 home-credit-risk-model-stability/
@@ -114,22 +98,27 @@ home-credit-risk-model-stability/
 ├── .gitignore
 │
 ├── data/
-│   └── README.md
+│   ├── README.md
+│   ├── raw/
+│   └── processed/
 │
 ├── notebooks/
 │   ├── 01_home_credit_risk_modeling.ipynb
+│   ├── 02_cleaned_original_logic.ipynb
 │   └── archive/
-│       └── original_99b359.ipynb
 │
 ├── src/
-│   ├── __init__.py
 │   ├── config.py
 │   ├── core.py
 │   ├── pipeline.py
 │   ├── modeling.py
 │   └── evaluation.py
 │
+├── scripts/
+│   └── download_kaggle_data.sh
+│
 ├── docs/
+│   ├── data_setup.md
 │   ├── methodology.md
 │   ├── model_card.md
 │   ├── interview_explanation.md
@@ -139,82 +128,84 @@ home-credit-risk-model-stability/
 └── outputs/
     ├── model_scores.csv
     └── figures/
-        └── pipeline_overview.md
 ```
 
----
+## How to Run
 
-## 7. How to Run
-
-The raw Kaggle dataset is **not uploaded** to this repository. Users should download it from Kaggle and place it under `data/raw/`. This is the correct GitHub practice for large competition data.
-
-### Step 1: Clone the repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/home-credit-risk-model-stability.git
 cd home-credit-risk-model-stability
 ```
 
-### Step 2: Install dependencies
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 3: Download Kaggle data
-
-Manual download:
-
-1. Open the Kaggle competition page: **Home Credit - Credit Risk Model Stability**.
-2. Sign in and accept the competition rules.
-3. Download the data from the Data tab.
-4. Unzip it into `data/raw/`.
-
-Expected structure:
-
-```text
-data/raw/
-├── feature_definitions.csv
-├── sample_submission.csv
-└── parquet_files/
-    ├── train/
-    └── test/
-```
-
-Or use Kaggle API:
+Download the Kaggle dataset:
 
 ```bash
-pip install kaggle
 bash scripts/download_kaggle_data.sh
 ```
 
-If the Kaggle API returns a permission error, open the competition page in your browser and accept the rules first.
-
-### Step 4: Run the notebook
+Run the main notebook:
 
 ```bash
-export HOME_CREDIT_ROOT=data/raw
 jupyter notebook notebooks/01_home_credit_risk_modeling.ipynb
 ```
 
-On Kaggle Notebook, attach the competition dataset and run directly. The project automatically detects Kaggle's default input path.
+## Kaggle API Setup
 
-For more details, see [`docs/data_setup.md`](docs/data_setup.md).
+To use the Kaggle API, install the Kaggle package:
 
----
+```bash
+pip install kaggle
+```
 
-## 8. What I Would Improve Next
+Then download your Kaggle API token from your Kaggle account settings and place `kaggle.json` under:
 
-This project is already portfolio-ready, but the next technical improvements would be:
+```text
+~/.kaggle/kaggle.json
+```
 
-- add feature importance plots / 特征重要性图
-- add SHAP interpretation / SHAP 模型解释
-- compare single models vs ensemble / 单模型与集成模型对比
-- run time-based validation / 时间切分验证
-- add calibration analysis / 概率校准分析
+Set the correct permission:
 
----
+```bash
+chmod 600 ~/.kaggle/kaggle.json
+```
 
-## 9. Tech Stack
+After that, the download script can be used to retrieve the dataset.
 
-Python, Polars, Pandas, NumPy, Scikit-learn, LightGBM, CatBoost, Matplotlib, Jupyter Notebook
+## Key Techniques
+
+* Large-scale relational data processing
+* Feature aggregation
+* Memory optimization
+* Missing value handling
+* Categorical feature processing
+* Date-based feature engineering
+* Cross-validation
+* Gradient boosting models
+* Ensemble learning
+* Model stability evaluation
+
+## Tech Stack
+
+* Python
+* Polars
+* Pandas
+* NumPy
+* Scikit-learn
+* LightGBM
+* CatBoost
+* Matplotlib
+* Jupyter Notebook
+
+## Notes
+
+This project is based on the Kaggle Home Credit Risk Model Stability competition. The purpose of this repository is to demonstrate a structured credit risk modeling workflow, including data preprocessing, feature engineering, model training, validation, and ensemble prediction.
+
+The original competition data is not included in this repository. Please download it directly from Kaggle before running the project.
