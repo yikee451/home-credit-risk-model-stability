@@ -1,0 +1,12 @@
+[project]
+name = "home-credit-risk-model-stability"
+version = "0.1.0"
+description = "Credit default risk prediction pipeline based on the Kaggle Home Credit Risk Model Stability competition."
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
