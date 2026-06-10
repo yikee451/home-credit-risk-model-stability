@@ -1,42 +1,72 @@
-# Data
+# Data Directory
 
-Raw data is not included in this repository.
+This directory is used to store the Kaggle dataset required for the Home Credit Risk Model Stability project.
 
-Download the dataset from Kaggle:
+The original dataset is not included in this repository due to file size and Kaggle competition data usage rules.
 
-**Competition:** Home Credit - Credit Risk Model Stability  
-**Kaggle slug:** `home-credit-credit-risk-model-stability`
+## How to Get the Data
 
-## Expected folder structure
+Download the dataset from the Kaggle competition page:
 
-After downloading and unzipping, place the data like this:
+**Home Credit - Credit Risk Model Stability**
 
-```text
-data/raw/
-├── feature_definitions.csv
-├── sample_submission.csv
-└── parquet_files/
-    ├── train/
-    └── test/
-```
-
-The code reads the data from `data/raw/` by default for local execution. You can also override the path with:
+You can either download the files manually from Kaggle or use the provided script:
 
 ```bash
-export HOME_CREDIT_ROOT=/path/to/downloaded/kaggle/data
-```
-
-## Download with Kaggle API
-
-From the project root:
-
-```bash
-pip install kaggle
 bash scripts/download_kaggle_data.sh
 ```
 
-If the API fails, open the Kaggle competition page first and accept the competition rules.
+## Expected Directory Structure
 
-## Why the data is not uploaded
+After downloading and extracting the data, the directory should look like this:
 
-The Kaggle dataset is large and should be downloaded directly from Kaggle by each user. This repository only stores code, documentation, and small output summaries.
+```text
+data/
+├── README.md
+├── raw/
+│   ├── train/
+│   ├── test/
+│   ├── sample_submission.csv
+│   └── feature_definitions.csv
+└── processed/
+```
+
+## Raw Data
+
+Place the original Kaggle files under:
+
+```text
+data/raw/
+```
+
+The `raw` folder should contain the original competition data without manual modification.
+
+## Processed Data
+
+Intermediate files generated during preprocessing can be stored under:
+
+```text
+data/processed/
+```
+
+These files are ignored by Git and should not be uploaded to the repository.
+
+## Files Not Tracked by Git
+
+The following files and folders should not be committed:
+
+```text
+data/raw/
+data/processed/
+*.csv
+*.parquet
+*.zip
+*.pkl
+*.joblib
+```
+
+This keeps the repository lightweight and avoids uploading large competition datasets.
+
+## Important Note
+
+To reproduce the full modeling pipeline, users must download the Kaggle dataset separately and place it in the correct folder structure before running the notebooks or scripts.
