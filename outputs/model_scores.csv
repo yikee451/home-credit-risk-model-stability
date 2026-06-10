@@ -1,0 +1,4 @@
+version,validation_score,kaggle_public_score,note
+credit-risk-prediction-with-lightgbm-and-ca-99b359,0.51801,0.59262,main portfolio version
+this-is-the-way-version-2,0.51658,0.63490,inference-oriented reference
+fork-of-this-is-the-way-version-1,0.51774,0.65866,archived reference only
